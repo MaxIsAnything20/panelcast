@@ -1,8 +1,8 @@
-# Manhwa Recap Studio
+# PanelCast
 
-An end-to-end pipeline that turns manhwa/webtoon chapter pages into finished, narrated 1080p recap videos: panel cropping with a model trained on my own edits, a human review step, AI narration audio, a Python camera-motion renderer with AI upscaling and color grading, plus intro and thumbnail tools.
+An end-to-end pipeline that turns illustrated page images (comics, storyboards, picture books) into finished, narrated 1080p story videos: panel cropping with a model trained on my own edits, a human review step, AI narration audio, a Python camera-motion renderer with AI upscaling and color grading, plus intro and thumbnail tools.
 
-I built it over several months to run my YouTube recap channel, and kept tuning it chapter by chapter against real feedback. It has produced dozens of full-series recaps, from 10-chapter series to 112-chapter ones that run several hours.
+I built it over several months for my own video projects and kept tuning it chapter by chapter against real feedback. It has produced dozens of full-length videos, from 10-chapter stories to 112-chapter ones that run several hours.
 
 ```mermaid
 flowchart LR
@@ -35,8 +35,8 @@ flowchart LR
 
 ```bash
 pip install -r requirements.txt
-python recap.py init my-series          # project folders + tools
-cd my-series
+python recap.py init my-story          # project folders + tools
+cd my-story
 # put pages in pages/ch1/q001.jpg, q002.jpg, ... and assets in voices/, fonts/, models/ (docs/SETUP.md)
 python ../recap.py audit                 # source quality report
 python ../recap.py panels 1              # stack pages, split into panels
@@ -68,7 +68,7 @@ Python · NumPy · OpenCV · scikit-learn (HistGradientBoosting) · SciPy · Pil
 
 ## Content and copyright
 
-This repository contains code only. It ships no manhwa pages, panels, scripts or videos, and no trained model files. If you use it, you are responsible for having the rights to the material you process, and for following the rules of any platform you publish to. Recaps should add real commentary rather than reproduce a work.
+This repository contains code only. It ships no artwork, panels, scripts or videos, and no trained model files. If you use it, you are responsible for having the rights to the material you process, and for following the rules of any platform you publish to. Recaps should add real commentary rather than reproduce a work.
 
 ## License
 

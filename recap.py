@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manhwa Recap Studio: one command line for the whole pipeline.
+"""PanelCast: one command line for the whole pipeline.
 
 Run every stage from inside a project folder (create one with `recap.py init`).
 
