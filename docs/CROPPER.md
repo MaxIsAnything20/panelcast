@@ -2,7 +2,7 @@
 
 ## Problem
 
-A panel cut at the gutters still carries things that should not be on screen: speech bubbles and caption boxes at the edges, sound-effect lettering, white gutter strips, scanlator watermarks, and sometimes two separate pictures stacked in one strip. My first pass left 99.6% of shots as the raw panel, and I ended up re-cropping about half of them by hand on the review page.
+A panel cut at the gutters still carries things that should not be on screen: speech bubbles and caption boxes at the edges, sound-effect lettering, white gutter strips, publisher watermarks, and sometimes two separate pictures stacked in one strip. My first pass left 99.6% of shots as the raw panel, and I ended up re-cropping about half of them by hand on the review page.
 
 ## Approach
 
