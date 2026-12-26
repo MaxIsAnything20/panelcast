@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thumbnail Text Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tool, quiet chrome so the thumbnail is the only loud thing
+   IDEA: a light table with the print on it and your stickers on top
+   PICTURE: the thumbnail itself, full width, labels and arrows draggable on it
+   COLOUR and TYPE: charcoal workbench, thumbnail yellow as the only accent; Anton for labels, system UI for controls
+   LAYOUT: canvas on top, one wrapping toolbar below, selected-item panel under it */
+:root{color-scheme:light dark;--bg:light-dark(#ececea,#141414);--panel:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#eee);--mut:light-dark(#666,#999);--line:light-dark(#d6d6d2,#333);--y:#ffec1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:14px max(2vw,10px) 40px}
+h1{font-size:20px;margin:0 0 10px;font-weight:650}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;touch-action:none;user-select:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,select,input[type=text]{font:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #c9a800;outline-offset:2px}
+button.pri{background:var(--y);color:#111;border-color:#c9b800;font-weight:650}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.panel label{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.panel input[type=range]{width:160px}
+textarea{font:inherit;width:260px;min-height:64px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.msg{font-size:13px;color:var(--mut);margin-left:auto;align-self:center}
+.h{cursor:grab}.sel{outline:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rebel thumbnail: move the text and arrows</h1>
+<div class="stage" id="stage"><svg id="svg" viewBox="0 0 1920 1080"></svg></div>
+<div class="bar">
+  <button id="addT">+ Text</button>
+  <button id="addA">+ Arrow</button>
+  <button id="del">Delete selected</button>
+  <button id="undo">Undo</button>
+  <button id="reset">Reset layout</button>
+  <button class="pri" id="save">Save 4K JPG</button>
+  <span class="msg" id="msg"></span>
+</div>
+<div class="panel" id="panel"></div>
+<p class="hint">Drag a word to move it. Click an arrow to show its three handles: drag the tail, the bend (middle dot) or the tip. Arrows have no outline.</p>
+</div>
+<script>
+{
+const W=1920,H=1080,YEL='#ffec1e',NS='http://www.w3.org/2000/svg';
+const DEF=()=>({items:[
+ {t:'text',id:1,x:835,y:97,size:125,text:'PATRIARCH'},
+ {t:'arrow',id:2,p0:[1104,76],c:[1228,69],p1:[1277,184],w:17},
+ {t:'text',id:3,x:413,y:886,size:125,text:'SEVEN\nWINGS'},
+ {t:'arrow',id:4,p0:[599,805],c:[450,700],p1:[538,540],w:17},
+],sel:null,shadow:true});
+let S;try{S=JSON.parse(localStorage.getItem('rebelThumb'))}catch(e){}
+if(!S||!S.items)S=DEF();
+let hist=[];const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const keep=()=>{try{localStorage.setItem('rebelThumb',JSON.stringify(S))}catch(e){}};
+const svg=document.getElementById('svg'),panel=document.getElementById('panel'),msg=document.getElementById('msg');
+const bg=new Image();bg.src='bg.jpg';
+function geom(a){const[x0,y0]=a.p0,[cx,cy]=a.c,[x1,y1]=a.p1,sw=a.w,hw=sw*1.75,hl=sw*2.6;
+ const B=t=>[(1-t)**2*x0+2*(1-t)*t*cx+t*t*x1,(1-t)**2*y0+2*(1-t)*t*cy+t*t*y1];
+ const N=400,P=[];for(let i=0;i<=N;i++)P.push(B(i/N));let acc=0,tb=N;
+ for(let i=N;i>0;i--){acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(acc>=hl){tb=i;break}}
+ const bp=P[tb],q=P[Math.max(tb-3,0)];let dx=bp[0]-q[0],dy=bp[1]-q[1];const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;
+ const tip=[bp[0]+dx*hl,bp[1]+dy*hl],px=-dy,py=dx;
+ return{shaft:P.slice(0,tb+1),head:[[bp[0]+px*hw,bp[1]+py*hw],tip,[bp[0]-px*hw,bp[1]-py*hw]],sw}}
+const lines=t=>t.text.split('\n');
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+function render(){
+ svg.innerHTML='';
+ el('image',{href:'bg.jpg',x:0,y:0,width:W,height:H});
+ const d=el('defs',{});const f=el('filter',{id:'sh',x:'-20%',y:'-20%',width:'140%',height:'140%'},d);
+ el('feDropShadow',{dx:6,dy:8,stdDeviation:10,'flood-color':'#000','flood-opacity':.85},f);
+ for(const it of S.items){
+  const g=el('g',{'data-id':it.id,class:'h',filter:S.shadow?'url(#sh)':''});
+  if(it.t==='text'){const L=lines(it),lh=it.size*1.02,y0=it.y-(L.length-1)*lh/2;
+   L.forEach((s,i)=>{const tx=el('text',{x:it.x,y:y0+i*lh,'text-anchor':'middle','dominant-baseline':'central','font-family':'Anton, Impact, sans-serif','font-size':it.size,fill:YEL,stroke:'#000','stroke-width':it.size*.08,'stroke-linejoin':'round','paint-order':'stroke'},g);tx.textContent=s});
+   if(S.sel===it.id){const b=g.getBBox();el('rect',{x:b.x-8,y:b.y-8,width:b.width+16,height:b.height+16,fill:'none',stroke:'#fff','stroke-dasharray':'10 8','stroke-width':3})}
+  }else{const G=geom(it);
+   el('path',{d:'M'+G.shaft.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L'),fill:'none',stroke:YEL,'stroke-width':G.sw,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+   el('polygon',{points:G.head.map(p=>p.join(',')).join(' '),fill:YEL},g);
+   el('path',{d:'M'+G.shaft.map(p=>p.join(' ')).join(' L'),fill:'none',stroke:'transparent','stroke-width':Math.max(G.sw,40)},g);
+   if(S.sel===it.id){[['p0',it.p0],['c',it.c],['p1',it.p1]].forEach(([k,p])=>{el('circle',{cx:p[0],cy:p[1],r:k==='c'?14:18,fill:k==='c'?'#fff':'#ff3b6b',stroke:'#000','stroke-width':3,class:'h','data-h':k,'data-id':it.id})})}
+  }
+ }
+ drawPanel();keep();
+}
+function drawPanel(){
+ const it=S.items.find(i=>i.id===S.sel);
+ let h='<label><input type="checkbox" id="shd" '+(S.shadow?'checked':'')+'> Soft shadow</label>';
+ if(!it)h+='<span style="color:var(--mut)">Click a word or arrow to edit it.</span>';
+ else if(it.t==='text')h+='<label>Words <textarea id="tx"></textarea></label><label>Size <input type="range" id="sz" min="40" max="260" value="'+it.size+'"></label>';
+ else h+='<label>Thickness <input type="range" id="aw" min="6" max="40" value="'+it.w+'"></label>';
+ panel.innerHTML=h;
+ const shd=document.getElementById('shd');shd.onchange=()=>{snap();S.shadow=shd.checked;render()};
+ const tx=document.getElementById('tx');if(tx){tx.value=it.text;tx.oninput=()=>{it.text=tx.value||' ';render();const t2=document.getElementById('tx');t2.focus();t2.setSelectionRange(t2.value.length,t2.value.length)};tx.onfocus=snap}
+ const sz=document.getElementById('sz');if(sz){sz.onpointerdown=snap;sz.oninput=()=>{it.size=+sz.value;render()}}
+ const aw=document.getElementById('aw');if(aw){aw.onpointerdown=snap;aw.oninput=()=>{it.w=+aw.value;render()}}
+}
+const pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+let drag=null;
+svg.addEventListener('pointerdown',e=>{
+ const t=e.target.closest('[data-id]');if(!t){S.sel=null;render();return}
+ const id=+t.dataset.id,it=S.items.find(i=>i.id===id),p=pt(e);snap();
+ S.sel=id;drag={it,h:e.target.dataset.h||null,last:p};svg.setPointerCapture(e.pointerId);render();e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),dx=p[0]-drag.last[0],dy=p[1]-drag.last[1];drag.last=p;const it=drag.it;
+ if(it.t==='text'){it.x+=dx;it.y+=dy}
+ else if(drag.h){it[drag.h]=[it[drag.h][0]+dx,it[drag.h][1]+dy]}
+ else{for(const k of['p0','c','p1'])it[k]=[it[k][0]+dx,it[k][1]+dy]}
+ render()});
+const end=()=>{drag=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+const nid=()=>Math.max(0,...S.items.map(i=>i.id))+1;
+document.getElementById('addT').onclick=()=>{snap();const id=nid();S.items.push({t:'text',id,x:960,y:540,size:125,text:'NEW TEXT'});S.sel=id;render()};
+document.getElementById('addA').onclick=()=>{snap();const id=nid();S.items.push({t:'arrow',id,p0:[860,600],c:[960,480],p1:[1060,600],w:17});S.sel=id;render()};
+document.getElementById('del').onclick=()=>{if(S.sel==null)return;snap();S.items=S.items.filter(i=>i.id!==S.sel);S.sel=null;render()};
+document.getElementById('undo').onclick=()=>{const h=hist.pop();if(h){S=JSON.parse(h);render()}};
+document.getElementById('reset').onclick=()=>{snap();S=DEF();render()};
+document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&S.sel!=null&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){document.getElementById('del').click();e.preventDefault()}
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){document.getElementById('undo').click();e.preventDefault()}});
+let dl=null;window.claude&&claude.use&&claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+document.getElementById('save').onclick=async()=>{
+ const sc=2,cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const x=cv.getContext('2d');
+ if(!bg.complete)await new Promise(r=>bg.onload=r);
+ try{await document.fonts.load('125px Anton')}catch(e){}
+ x.drawImage(bg,0,0,cv.width,cv.height);x.scale(sc,sc);
+ const lay=document.createElement('canvas');lay.width=cv.width;lay.height=cv.height;const y=lay.getContext('2d');y.scale(sc,sc);
+ for(const it of S.items){
+  if(it.t==='text'){const L=lines(it),lh=it.size*1.02,y0=it.y-(L.length-1)*lh/2;y.font=it.size+'px Anton, Impact, sans-serif';y.textAlign='center';y.textBaseline='middle';y.lineJoin='round';
+   L.forEach((s,i)=>{y.lineWidth=it.size*.08*2;y.strokeStyle='#000';y.strokeText(s,it.x,y0+i*lh);y.fillStyle=YEL;y.fillText(s,it.x,y0+i*lh)})}
+  else{const G=geom(it);y.strokeStyle=YEL;y.lineWidth=G.sw;y.lineCap='round';y.lineJoin='round';y.beginPath();G.shaft.forEach((p,i)=>i?y.lineTo(p[0],p[1]):y.moveTo(p[0],p[1]));y.stroke();
+   y.fillStyle=YEL;y.beginPath();G.head.forEach((p,i)=>i?y.lineTo(p[0],p[1]):y.moveTo(p[0],p[1]));y.closePath();y.fill()}}
+ x.setTransform(1,0,0,1,0,0);
+ if(S.shadow){x.save();x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=20*sc;x.shadowOffsetX=6*sc;x.shadowOffsetY=8*sc;x.drawImage(lay,0,0);x.restore()}else x.drawImage(lay,0,0);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93));
+ if(dl){try{await dl.save({filename:'rebel_thumbnail.jpg',data:blob});msg.textContent='Saved rebel_thumbnail.jpg'}catch(e){msg.textContent='Save was cancelled.'}}
+ else{const im=new Image();im.src=URL.createObjectURL(blob);im.style.cssText='width:100%;margin-top:12px;border-radius:8px';panel.after(im);msg.textContent='Downloads unavailable here: right-click the picture below and choose Save image.'}
+};
+bg.onload=render;render();
+}
+</script>
+</body>
+</html>
