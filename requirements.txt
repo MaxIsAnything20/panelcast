@@ -1,0 +1,10 @@
+numpy
+pillow
+opencv-python-headless
+scipy
+scikit-learn
+soundfile
+onnxruntime
+kokoro-onnx
+# optional: Real-ESRGAN fallback upscaler (tools/upscale.py)
+# torch
