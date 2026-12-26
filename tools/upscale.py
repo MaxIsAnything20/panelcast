@@ -1,4 +1,4 @@
-# AI x4 upscaler for manhwa panels: 60% RealESRGAN_x4plus_anime_6B (RRDBNet, 6 blocks, crisp line art)
+# AI x4 upscaler for illustrated panels: 60% RealESRGAN_x4plus_anime_6B (RRDBNet, 6 blocks, crisp line art)
 # blended with 40% realesr-animevideov3 (keeps painted texture). Plain PyTorch CPU.
 import os, sys, torch, torch.nn as nn, torch.nn.functional as F, numpy as np
 from PIL import Image
