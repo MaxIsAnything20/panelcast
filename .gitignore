@@ -1,0 +1,32 @@
+# Project data: never commit pages, panels, scripts, audio or video of copyrighted works
+pages/
+raw/
+stage0/
+auto/
+script/
+rv/
+final/
+tts/
+work2/
+work3_*/
+out/
+ocr_ch*.json
+*.mp4
+*.wav
+*.webp
+*.jpg
+*.png
+# Assets and models (download separately, see docs/SETUP.md)
+voices/
+fonts/
+models/
+*.onnx
+*.pth
+*.pkl
+*.npz
+*.npz.part*
+# Python
+__pycache__/
+*.pyc
+.venv/
+STOP
