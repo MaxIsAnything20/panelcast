@@ -6,8 +6,8 @@ from runtime import VOICE, LANG, voice_files, font_path, concat_line
 - Short crossfade into each shot so cuts don't feel abrupt.
 - Character name cards (glitch in, hold, fade out) at the bottom-left on first appearance.
 
-Usage: python3 render2.py <ch>        -> out/chN.mp4
-       python3 render2.py <ch> --frames  -> only writes test stills to work/chN/stills/
+Usage: python3 render.py <ch>        -> out/chN.mp4
+       python3 render.py <ch> --frames  -> only writes test stills to work/chN/stills/
 """
 import hashlib, json, math, os, random, subprocess, sys, wave
 import numpy as np, soundfile as sf

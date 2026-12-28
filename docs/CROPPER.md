@@ -8,9 +8,9 @@ A panel cut at the gutters still carries things that should not be on screen: sp
 
 Treat it as a per-row decision: for each pixel row of a panel, would the reviewer keep it?
 
-1. **Features** (`rowfeat.py`, `rowfeat2.py`): brightness, saturation and edge statistics for each row and its neighbourhood, distance to the panel edges, plus a letter-like small-component density that acts as a cheap text detector, and statistics per third of the row width.
+1. **Features** (`rowfeat.py`, `rowfeat_ext.py`): brightness, saturation and edge statistics for each row and its neighbourhood, distance to the panel edges, plus a letter-like small-component density that acts as a cheap text detector, and statistics per third of the row width.
 2. **Model** (`train_rowcrop.py`): scikit-learn `HistGradientBoostingClassifier`. Labels come from approved scripts: a row is 1 if it lies inside any shot the reviewer kept.
-3. **Decoding** (`autocrop2.py`): smooth the row probabilities over 5% of the panel width, keep rows above 0.45, merge gaps up to 5% of the width, and drop runs shorter than 30% of the width. Each kept run becomes a shot, then side trims come from a column rule.
+3. **Decoding** (`autocrop.py`): smooth the row probabilities over 5% of the panel width, keep rows above 0.45, merge gaps up to 5% of the width, and drop runs shorter than 30% of the width. Each kept run becomes a shot, then side trims come from a column rule.
 
 ## Results
 

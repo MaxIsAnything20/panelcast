@@ -1,5 +1,5 @@
 # Thumbnail text: big yellow labels (multi-line ok), smooth curved no-outline arrows, tiny white reactions + thought dots.
-# usage: BIGPX=125 python3 overlay3.py IN.png OUT 'big:PATRIARCH|x,y' 'arrow:x0,y0,x1,y1,bend' 'small:HOW?!|x,y' 'dots:x0,y0,x1,y1'  (fractions)
+# usage: BIGPX=125 python3 overlay.py IN.png OUT 'big:PATRIARCH|x,y' 'arrow:x0,y0,x1,y1,bend' 'small:HOW?!|x,y' 'dots:x0,y0,x1,y1'  (fractions)
 import sys, math, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FA = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"

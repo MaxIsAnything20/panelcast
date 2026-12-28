@@ -1,6 +1,6 @@
 # Rendering
 
-`tools/render2.py CH [flags]` turns `final/chN/panels.json` plus cached narration into `out/chN.mp4` (or `out/quality-v3/chN.mp4` with `--quality`).
+`tools/render.py CH [flags]` turns `final/chN/panels.json` plus cached narration into `out/chN.mp4` (or `out/quality-v3/chN.mp4` with `--quality`).
 
 ## Flags
 
