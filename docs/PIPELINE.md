@@ -25,7 +25,7 @@ Every command runs from inside a project folder made by `recap.py init`. Folder 
 
 ## 3. Shot list (`recap.py crop`)
 
-`autocrop2.py` runs the learned row cropper (see [CROPPER.md](CROPPER.md)) and writes `auto/chN.json`:
+`autocrop.py` runs the learned row cropper (see [CROPPER.md](CROPPER.md)) and writes `auto/chN.json`:
 
 ```json
 [{"p": "004", "c": [0.12, 0.88], "cx": [0.0, 0.94]}]
@@ -55,7 +55,7 @@ Write the chapter as a flowing story first and then split it across shots; the r
 
 - `finalize.py` cuts each approved crop out of its panel at full resolution into `final/chN/`.
 - `tts_chunks.py` groups shots into sentence-level chunks (`chunks.py`) and synthesizes each once with Kokoro. File names are a hash of the text plus the voice settings, so changing one line only re-voices one chunk.
-- `render2.py` builds the video (see [RENDERING.md](RENDERING.md)).
+- `render.py` builds the video (see [RENDERING.md](RENDERING.md)).
 - `check_export.py` asserts 1920x1080 at 30 fps, 48 kHz audio and audio/video duration within 0.15 s, then saves a sheet of frames from the start, middle and end.
 
 ## 7. Intro and full video

@@ -34,7 +34,7 @@ while not os.path.exists("STOP"):
     if not os.path.exists(f"final/ch{c}/panels.json") or os.path.getmtime(f"final/ch{c}/panels.json") < os.path.getmtime(f"script/ch{c}.json"):
         subprocess.run([sys.executable, "tools/finalize.py", str(c)], check=True)
     os.makedirs(f"work2/ch{c}", exist_ok=True)
-    args = [sys.executable, "tools/render2.py", str(c), "--quality", "--native", "--native-pairs"]
+    args = [sys.executable, "tools/render.py", str(c), "--quality", "--native", "--native-pairs"]
     if os.path.exists(f"work2/quality-v3/ch{c}/render_manifest.json"): args.append("--resume")
     r = subprocess.run(args)
     if r.returncode != 0 and "--resume" in args:

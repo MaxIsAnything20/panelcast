@@ -1,9 +1,9 @@
 # Learned auto-cropper (v3): a row classifier trained on the user's own review-page crops decides
 # which rows of each panel to keep; kept runs become shots. Side trims reuse the v2 column rule.
-# usage: python3 tools/autocrop2.py MODEL.pkl OUTDIR CH...   -> OUTDIR/chN.json
+# usage: python3 tools/autocrop.py MODEL.pkl OUTDIR CH...   -> OUTDIR/chN.json
 import sys, os, glob, json, pickle, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rowfeat2 import load, row_features
+from rowfeat_ext import load, row_features
 from scipy.ndimage import uniform_filter1d
 P=dict(thr=0.45, smooth=0.05, min_len=0.30, gap=0.05)
 def runs(mask):

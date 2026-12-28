@@ -1,10 +1,10 @@
-"""Fast-paced cold-open renderer (Mamoru-style).
+"""Fast-paced cold-open renderer.
 - each narration line can show several panels; panel time = line audio split evenly
 - panels fill the screen height, sit on a blurred copy of themselves with a soft drop shadow
 - energetic camera (quick ease-out push/pull), entry 'pop' on every new panel
 - mixed transitions: hard cut, slide/push, zoom-blur, white flash, glitch
 - synced SFX: whoosh (slide/zoom), impact boom (+flash, shake), glitch zap
-usage: python3 tools/render_intro2.py [--frames]  -> out/intro2.mp4
+usage: INTRO=intro_<name> python3 tools/render_intro_hr.py [--frames]  -> out/$INTRO.mp4
 """
 import os, sys, json, math, random, subprocess
 import numpy as np, soundfile as sf
@@ -12,6 +12,7 @@ from PIL import Image, ImageFilter, ImageEnhance, ImageChops
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'script')
 import importlib; NAME=os.environ.get('INTRO','intro2'); S=importlib.import_module(NAME).S
 from grade import grade, crisp, restore
+from runtime import voice_files, VOICE, SPEED, LANG
 import cv2
 
 W, H, FPS = 1920, 1080, 30
@@ -23,11 +24,11 @@ work = 'work3_'+NAME; os.makedirs(work, exist_ok=True); os.makedirs('out', exist
 # ------------------------------------------------------------------ voice
 def wav_for(text):
     import hashlib
-    p = 'tts/c_' + hashlib.md5((text + '|1.2').encode()).hexdigest()[:12] + '.wav'
+    p = 'tts/c_' + hashlib.md5((text + '|' + str(SPEED)).encode()).hexdigest()[:12] + '.wav'
     if not os.path.exists(p):
         from kokoro_onnx import Kokoro
-        k = Kokoro('/home/claude/voices/kokoro.onnx', '/home/claude/voices/voices.bin')
-        a, r = k.create(text, voice='am_liam', speed=1.2, lang='en-us')
+        k = Kokoro(*voice_files())  # voices/ in the project, or $RECAP_VOICES
+        a, r = k.create(text, voice=VOICE, speed=SPEED, lang=LANG)
         sf.write(p, a, r)
     return sf.read(p, dtype='float32')
 

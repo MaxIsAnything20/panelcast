@@ -6,7 +6,7 @@
 # apply_edits), else 0. Only panels the auto shot list (auto/chN.json) proposed are used.
 import sys, os, json, collections, pickle, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rowfeat2 import load, row_features
+from rowfeat_ext import load, row_features
 from sklearn.ensemble import HistGradientBoostingClassifier
 args=sys.argv[1:]; out=args.pop(0); extra=None; savez=None
 if '--extra' in args: i=args.index('--extra'); extra=args[i+1]; del args[i:i+2]

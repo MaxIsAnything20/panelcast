@@ -72,7 +72,7 @@ def cmd_panels(args):
 def cmd_crop(args):
     if len(args) < 2:
         sys.exit("usage: recap.py crop MODEL.pkl CH...")
-    run("autocrop2.py", args[0], "auto", *args[1:])
+    run("autocrop.py", args[0], "auto", *args[1:])
 
 
 def cmd_review(args):
@@ -105,7 +105,7 @@ def cmd_render(args):
     for ch in need_chapters([a for a in args if not a.startswith("--")]):
         os.makedirs(f"work2/ch{ch}", exist_ok=True)
         extra = ["--native", "--native-pairs"] if "--quality" in flags else []
-        run("render2.py", ch, *flags, *extra)
+        run("render.py", ch, *flags, *extra)
 
 
 def cmd_verify(args):
